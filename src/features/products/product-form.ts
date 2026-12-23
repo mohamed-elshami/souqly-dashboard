@@ -8,6 +8,7 @@ export function useProductFields(product?: Product): Field[] {
   const subCategories = useList<CatalogItem>("subCategories").data ?? [];
   const brands = useList<CatalogItem>("brands").data ?? [];
   const toOption = (item: CatalogItem) => ({ value: item._id, label: item.name });
+  const maxImages = product ? 4 : 5;
 
   return [
     {
@@ -48,15 +49,30 @@ export function useProductFields(product?: Product): Field[] {
       defaultValue: product?.subCategory?._id,
       options: subCategories.map((item) => ({ ...toOption(item), group: item.category?._id })),
     },
-    { name: "brand", label: "Brand", type: "select", defaultValue: product?.brand?._id, options: brands.map(toOption) },
+    // The API can't clear brand, size or colors, so each is required once set.
+    {
+      name: "brand",
+      label: "Brand",
+      type: "select",
+      required: Boolean(product?.brand),
+      defaultValue: product?.brand?._id,
+      options: brands.map(toOption),
+    },
     {
       name: "size",
       label: "Size",
       type: "select",
+      required: Boolean(product?.size),
       defaultValue: product?.size,
       options: ["sm", "m", "lg", "xl", "xxl"].map((size) => ({ value: size, label: size.toUpperCase() })),
     },
-    { name: "colors", label: "Colors", placeholder: "black, white", defaultValue: product?.colors?.join(", ") },
+    {
+      name: "colors",
+      label: "Colors",
+      placeholder: "black, white",
+      required: Boolean(product?.colors?.join("")),
+      defaultValue: product?.colors?.join(", "),
+    },
     { name: "imageCover", label: "Cover image", type: "file", accept: "image/*" },
     {
       name: "images",
@@ -65,6 +81,12 @@ export function useProductFields(product?: Product): Field[] {
       accept: "image/*",
       multiple: true,
       help: product ? "Up to 4. New images replace the current ones." : "Up to 5.",
+      onChange: (event) => {
+        const input = event.currentTarget;
+        const tooMany = (input.files?.length ?? 0) > maxImages;
+        input.setCustomValidity(tooMany ? `Choose up to ${maxImages} images.` : "");
+        input.reportValidity();
+      },
     },
   ];
 }

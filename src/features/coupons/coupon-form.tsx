@@ -38,12 +38,15 @@ export function CouponDialog({ coupon, trigger }: { coupon?: Coupon; trigger: Re
           defaultValue: coupon && new Date(coupon.expiries).toLocaleDateString("en-CA"),
         },
       ]}
-      submit={(data) =>
-        api(coupon ? `coupon/${coupon._id}` : "coupon", {
+      submit={(data) => {
+        const body = formJson(data, ["discount"]);
+        // Valid through the chosen day. A bare date would expire as that day starts.
+        body.expiries = new Date(`${body.expiries}T23:59:59`).toISOString();
+        return api(coupon ? `coupon/${coupon._id}` : "coupon", {
           method: coupon ? "PATCH" : "POST",
-          body: formJson(data, ["discount"]),
-        })
-      }
+          body,
+        });
+      }}
     />
   );
 }

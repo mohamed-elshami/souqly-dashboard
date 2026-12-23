@@ -22,7 +22,7 @@ export default function AccountProfile() {
             fields={[
               { name: "name", label: "Name", required: true, minLength: 3, maxLength: 30, defaultValue: me.name },
               { name: "age", label: "Age", type: "number", required: true, min: 18, defaultValue: me.age },
-              { name: "phone", label: "Phone", pattern: "[0-9]+", title: "Digits only", defaultValue: me.phone },
+              { name: "phone", label: "Phone", required: Boolean(me.phone), pattern: "[0-9]+", title: "Digits only", defaultValue: me.phone },
             ]}
             submit={(data) => api("auth/updateData", { method: "PUT", body: formJson(data) })}
           />

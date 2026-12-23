@@ -82,7 +82,8 @@ export function DataTable<T>({
     header: column.header,
     accessorFn: (row: T) => column.sort?.(row) ?? "",
     enableSorting: Boolean(column.sort),
-    sortFn: "alphanumeric",
+    // Numbers need "basic": "alphanumeric" reads the decimals as a whole number (500.5 < 500.25).
+    sortFn: data[0] !== undefined && typeof column.sort?.(data[0]) === "number" ? "basic" : "alphanumeric",
   }));
 
   const table = useTable({ features, columns: definitions, data: filtered as any[] });

@@ -1,0 +1,14 @@
+.DS_Store
+/node_modules/
+
+# Secrets: every env file stays local, except the empty template
+.env
+.env.*
+!.env.example
+
+# React Router
+/.react-router/
+/build/
+
+# Logs
+*.log
